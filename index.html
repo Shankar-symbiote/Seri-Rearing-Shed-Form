@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rearing Shed Subsidy Form</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --indigo:    #4f46e5;
+    --indigo-dk: #3730a3;
+    --indigo-lt: #eef2ff;
+    --violet:    #7c3aed;
+    --teal:      #0d9488;
+    --teal-lt:   #f0fdfa;
+    --amber:     #f59e0b;
+    --amber-lt:  #fffbeb;
+    --rose:      #e11d48;
+    --sky:       #0ea5e9;
+    --sky-lt:    #f0f9ff;
+    --border:    #e0e7ff;
+    --text:      #1e1b4b;
+    --muted:     #6b7280;
+    --bg:        #f5f3ff;
+    --white:     #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    background: linear-gradient(135deg, var(--indigo-dk) 0%, var(--indigo) 50%, var(--violet) 100%);
+    color: white;
+    text-align: center;
+    padding: 30px 24px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,255,255,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.3) 0%, transparent 50%);
+  }
+  .page-header::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--amber), var(--teal), var(--sky), var(--violet));
+  }
+  .page-header h1 {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+    max-width: 680px;
+    margin: 0 auto 6px;
+    position: relative;
+  }
+  .page-header p {
+    font-size: 0.72rem;
+    opacity: 0.75;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  /* ── LAYOUT ── */
+  .form-container {
+    max-width: 780px;
+    margin: 32px auto;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── CARDS ── */
+  .section-card {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(79,70,229,0.08), 0 1px 4px rgba(0,0,0,0.04);
+    transition: box-shadow 0.2s;
+  }
+  .section-card:hover {
+    box-shadow: 0 8px 30px rgba(79,70,229,0.13), 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    background: linear-gradient(90deg, var(--indigo-lt) 0%, #f5f3ff 100%);
+    border-bottom: 1.5px solid var(--border);
+    padding: 13px 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--indigo);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .s-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .s-icon.blue  { background: linear-gradient(135deg,#6366f1,#4f46e5); }
+  .s-icon.teal  { background: linear-gradient(135deg,#14b8a6,#0d9488); }
+  .s-icon.amber { background: linear-gradient(135deg,#fbbf24,#f59e0b); }
+  .s-icon.rose  { background: linear-gradient(135deg,#fb7185,#e11d48); }
+  .s-icon.sky   { background: linear-gradient(135deg,#38bdf8,#0ea5e9); }
+  .s-icon.violet{ background: linear-gradient(135deg,#a78bfa,#7c3aed); }
+
+  /* ── FIELD GRID ── */
+  .fields-grid {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media(max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+
+  .field-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #374151;
+    padding-top: 9px;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .field-num {
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--indigo), var(--violet));
+    color: white;
+    border-radius: 6px;
+    width: 20px; height: 20px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── INPUTS ── */
+  input[type="text"], input[type="number"], input[type="tel"], select, textarea {
+    width: 100%;
+    padding: 9px 13px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 10px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.88rem;
+    color: var(--text);
+    background: #fafafa;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="tel"]:focus, input[type="number"]:focus,
+  select:focus, textarea:focus {
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    background: white;
+  }
+  input::placeholder { color: #9ca3af; }
+  textarea { resize: vertical; min-height: 70px; }
+
+  /* ── RADIO ── */
+  .radio-group { display: flex; gap: 12px; padding-top: 6px; flex-wrap: wrap; }
+  .radio-opt {
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer;
+    background: var(--indigo-lt);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 14px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .radio-opt:has(input:checked) {
+    background: var(--indigo);
+    border-color: var(--indigo);
+  }
+  .radio-opt:has(input:checked) span { color: white; }
+  .radio-opt input { accent-color: var(--indigo); width: 15px; height: 15px; }
+  .radio-opt span { font-size: 0.85rem; color: var(--indigo); font-weight: 600; transition: color 0.2s; }
+
+  /* ── SUBSIDY TABLE ── */
+  .subsidy-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .subsidy-table th {
+    background: linear-gradient(135deg, var(--indigo-dk), var(--indigo));
+    color: white;
+    padding: 10px 6px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .subsidy-table td {
+    padding: 6px 5px;
+    border: 1px solid #e0e7ff;
+    text-align: center;
+    background: #fafafe;
+  }
+  .subsidy-table td input {
+    text-align: center;
+    padding: 6px 4px;
+    border-color: #c7d2fe;
+    border-radius: 6px;
+    background: white;
+    font-size: 0.82rem;
+  }
+  .subsidy-table td input:focus {
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 2px rgba(79,70,229,0.1);
+  }
+
+  /* ── PHOTO UPLOAD ── */
+  .photo-upload {
+    border: 2px dashed #c7d2fe;
+    border-radius: 12px;
+    padding: 22px 16px;
+    text-align: center;
+    background: linear-gradient(135deg, #f5f3ff, #eef2ff);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative;
+  }
+  .photo-upload:hover {
+    border-color: var(--indigo);
+    background: linear-gradient(135deg, #ede9fe, #e0e7ff);
+    transform: translateY(-2px);
+  }
+  .photo-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .photo-upload .icon { font-size: 2.2rem; margin-bottom: 8px; }
+  .photo-upload p { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+  .photo-upload strong { color: var(--indigo); font-size: 0.88rem; }
+
+  /* ── CERTIFICATIONS ── */
+  .cert-list { padding: 14px 20px; }
+  .cert-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    color: #374151;
+    line-height: 1.55;
+    background: #fafafe;
+    border: 1px solid #e0e7ff;
+    transition: background 0.15s;
+  }
+  .cert-item:hover { background: var(--indigo-lt); }
+  .cert-item:last-child { margin-bottom: 0; }
+  .cert-item input[type="checkbox"] {
+    accent-color: var(--indigo);
+    width: 16px; height: 16px;
+    margin-top: 2px; flex-shrink: 0;
+  }
+
+  /* ── SUBMIT ── */
+  .submit-area { text-align: center; padding: 10px 0 0; }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 100%);
+    color: white;
+    border: none;
+    padding: 15px 56px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(79,70,229,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-submit::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    border-radius: 12px;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(79,70,229,0.45); }
+  .btn-submit:active { transform: translateY(0); box-shadow: 0 4px 12px rgba(79,70,229,0.3); }
+
+  .note { font-size: 0.74rem; color: var(--muted); margin-top: 10px; }
+
+  /* ── PROGRESS DOTS ── */
+  .progress-bar {
+    display: flex; justify-content: center; gap: 8px;
+    padding: 0 0 4px;
+  }
+  .pdot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #c7d2fe;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .pdot.active { background: var(--indigo); transform: scale(1.3); }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: linear-gradient(135deg, var(--indigo), var(--violet));
+    color: white;
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-size: 0.88rem; font-weight: 600;
+    box-shadow: 0 8px 28px rgba(79,70,229,0.4);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 9999;
+    pointer-events: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── DIVIDER LABEL ── */
+  .photo-col-label {
+    font-size: 0.72rem; font-weight: 700;
+    color: var(--indigo);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .photo-col-label::before {
+    content: '';
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--indigo), var(--violet));
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-badge">🌿 Sericulture Department — AP Government</div>
+  <h1>REQUISITION FOR SANCTION OF ASSISTANCE / SUBSIDY TOWARDS CONSTRUCTION OF REARING SHED / SUPPLY OF REARING APPLIANCES / SUPPLY OF QUALITY DISINFECTANTS TO THE BENEFICIARIES FROM COMMISSIONARATE</h1>
+  <p>Digital Entry Form — Fill &amp; Generate Official PDF</p>
+</div>
+
+<div class="form-container">
+
+  <!-- BASIC DETAILS -->
+  <div class="section-card">
+    <div class="section-title"><span class="s-icon blue">👤</span>Beneficiary Details</div>
+    <div class="fields-grid">
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">1</span>Name of the Beneficiary</div>
+        <input type="text" id="f_name" placeholder="Enter full name" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">1</span>Father's / Husband's Name</div>
+        <input type="text" id="f_father" placeholder="Enter father's / husband's name" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">2</span>Village</div>
+        <input type="text" id="f_village" placeholder="Enter village name" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">3</span>Mandal</div>
+        <input type="text" id="f_mandal" placeholder="Enter mandal" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">4</span>TSC</div>
+        <input type="text" id="f_tsc" placeholder="Enter TSC" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">5</span>Division</div>
+        <input type="text" id="f_division" placeholder="Enter division" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">6</span>District</div>
+        <input type="text" id="f_district" placeholder="Enter district" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">7</span>Caste</div>
+        <input type="text" id="f_caste" placeholder="Enter caste" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">8</span>Extent of Mulberry</div>
+        <div>
+          <input type="text" id="f_mulberry" placeholder="e.g. 2-00 Acres" />
+          <div style="display:flex; gap:10px; margin-top:8px; align-items:center;">
+            <span style="font-size:0.8rem; color:var(--muted);">PH:</span>
+            <input type="tel" id="f_phone" placeholder="Phone number" style="flex:1;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-label"><span class="field-num">9</span>Name of the Scheme &amp; Year</div>
+        <input type="text" id="f_scheme" placeholder="e.g. Silk Samgra 2025-26" />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SHED DETAILS -->
+  <div class="section-card">
+    <div class="section-title"><span class="s-icon teal">🏗️</span>Recommendation for Release of Subsidy — Rearing Shed</div>
+    <div class="fields-grid">
+
+      <div class="field-row">
+        <div class="field-label">Shed Type</div>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="shed_type" value="TYPE-I" checked/><span>TYPE-I</span></label>
+          <label class="radio-opt"><input type="radio" name="shed_type" value="TYPE-II"/><span>TYPE-II</span></label>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-label">Size of the Shed</div>
+        <input type="text" id="f_shed_size" placeholder="e.g. 50x20x18" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-label">E-Panta Booking ID</div>
+        <input type="text" id="f_panta" placeholder="Enter booking ID" />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUBSIDY TABLE -->
+  <div class="section-card">
+    <div class="section-title"><span class="s-icon amber">💰</span>Subsidy Details</div>
+    <div style="padding:16px 20px; overflow-x:auto;">
+      <table class="subsidy-table">
+        <thead>
+          <tr>
+            <th>Unit Cost (Rs)</th>
+            <th>Total Eligible Subsidy (Rs)</th>
+            <th>Subsidy Already Released (Rs)</th>
+            <th>Balance Subsidy to be Released (Rs)</th>
+            <th>Subsidy Proposed to be Released Now (Rs)</th>
+            <th>Stage of the Shed at Present</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="text" id="s_unit" placeholder="e.g. 450000" /></td>
+            <td><input type="text" id="s_total" placeholder="e.g. 405000" /></td>
+            <td><input type="text" id="s_released" placeholder="e.g. 135000" /></td>
+            <td><input type="text" id="s_balance" placeholder="e.g. 270000" /></td>
+            <td><input type="text" id="s_proposed" placeholder="e.g. 135000" /></td>
+            <td><input type="text" id="s_stage" placeholder="e.g. Lintel Level" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PHOTO UPLOAD -->
+  <div class="section-card">
+    <div class="section-title"><span class="s-icon sky">📸</span>Photos</div>
+    <div style="padding:16px 20px; display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+
+      <!-- Passport Photo -->
+      <div>
+        <div class="photo-col-label">Passport Size Photo</div>
+        <div class="photo-upload" id="passport-drop" style="min-height:160px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <input type="file" id="f_passport" onchange="previewPassport(event)" />
+          <div class="icon" id="passport-icon">🧑</div>
+          <strong id="passport-label">Click to upload</strong>
+          <p>Beneficiary passport photo</p>
+          <img id="passport-preview" src="" alt="Passport Preview" style="max-width:100%; max-height:130px; border-radius:3px; margin-top:10px; display:none; border:1px solid #aaa;" />
+        </div>
+      </div>
+
+      <!-- Site / GPS Photo -->
+      <div>
+        <div class="photo-col-label">Site / GPS Photo</div>
+        <div class="photo-upload" id="photo-drop" style="min-height:160px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+          <input type="file" id="f_photo" onchange="previewPhoto(event)" />
+          <div class="icon" id="site-icon">📷</div>
+          <strong id="site-label">Click to upload</strong>
+          <p>GPS photo of the construction site</p>
+          <img id="photo-preview" src="" alt="Preview" style="max-width:100%; max-height:130px; border-radius:3px; margin-top:10px; display:none; border:1px solid #aaa;" />
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CERTIFICATIONS -->
+  <div class="section-card">
+    <div class="section-title"><span class="s-icon rose">✅</span>Certifications (Check all that apply)</div>
+    <div class="cert-list">
+      <div class="cert-item">
+        <input type="checkbox" id="c1" checked />
+        <label for="c1">Certified that, the beneficiary was identified as per the Action Plan, 2025-26</label>
+      </div>
+      <div class="cert-item">
+        <input type="checkbox" id="c2" checked />
+        <label for="c2">Certified that, the Beneficiary was not covered previously under any scheme.</label>
+      </div>
+      <div class="cert-item">
+        <input type="checkbox" id="c3" checked />
+        <label for="c3">Certified that, the Rearing Shed constructed by the Beneficiary is as per the specifications prescribed.</label>
+      </div>
+      <div class="cert-item">
+        <input type="checkbox" id="c4" checked />
+        <label for="c4">Certified that proper records / registers are maintained for record and audit purpose and will produce as and when called for.</label>
+      </div>
+      <div class="cert-item">
+        <input type="checkbox" id="c5" checked />
+        <label for="c5">Certified that, the beneficiary details are uploaded in CSB and State web portals.</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFICER DETAILS -->
+  <div class="section-card">
+    <div class="section-title"><span class="s-icon violet">🖊️</span>Officer Details</div>
+    <div class="fields-grid">
+      <div class="field-row">
+        <div class="field-label">Tech. Officer Name</div>
+        <input type="text" id="o_tech" placeholder="Name of Technical Officer" />
+      </div>
+      <div class="field-row">
+        <div class="field-label">Designation / Office</div>
+        <input type="text" id="o_desig" placeholder="e.g. Asst. Director of Sericulture, Kalyanadurg" />
+      </div>
+      <div class="field-row">
+        <div class="field-label">Date</div>
+        <input type="text" id="o_date" placeholder="e.g. 01/05/2026" />
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="section-card" style="padding:24px; text-align:center;">
+    <div class="submit-area">
+      <button class="btn-submit" onclick="generatePDF()">🚀 Submit &amp; Generate PDF</button>
+      <p class="note">All entered details will be formatted into a printable PDF exactly matching the official form.</p>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast">🎉 PDF generated and downloaded!</div>
+
+<script>
+function previewPassport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('passport-preview');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    document.getElementById('passport-icon').textContent = '✅';
+    document.getElementById('passport-label').textContent = file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('photo-preview');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    document.getElementById('site-icon').textContent = '✅';
+    document.getElementById('site-label').textContent = file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+function val(id) {
+  return (document.getElementById(id)?.value || '').trim();
+}
+
+async function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  const W = 210, H = 297;
+  const ml = 15, mr = 15, mt = 15;
+  let y = mt;
+
+  // ---- Fonts & helpers ----
+  const lh = 6; // line height mm
+  function line(text, x, yy, opts={}) {
+    doc.text(text, x, yy, opts);
+  }
+  function hRule(yy, x1=ml, x2=W-mr) {
+    doc.setDrawColor(0,0,0);
+    doc.setLineWidth(0.4);
+    doc.line(x1, yy, x2, yy);
+  }
+
+  // ---- Header ----
+  doc.setDrawColor(0,0,0);
+  doc.setLineWidth(0.5);
+  doc.rect(ml-2, 5, W-ml-mr+4, 22);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(0, 0, 0);
+  const title = 'REQUISITION FOR SANCTION OF ASSISTANCE / SUBSIDY TOWARDS CONSTRUCTION OF REARING';
+  const title2 = 'SHED / SUPPLY OF REARING APPLIANCES / SUPPLY OF QUALITY DISINFECTANTS TO THE';
+  const title3 = 'BENEFICIARIES FROM COMMISSIONARATE';
+  doc.text(title, W/2, 12, {align:'center'});
+  doc.text(title2, W/2, 17, {align:'center'});
+  doc.text(title3, W/2, 22, {align:'center'});
+  doc.setFontSize(6.5);
+  doc.setFont('helvetica','normal');
+  doc.setTextColor(80,80,80);
+  doc.text('Scanned soft copy to be sent', W - mr, 4, {align:'right'});
+
+  y = 34;
+
+  // ---- Passport Photo (top-right corner) ----
+  const passportEl = document.getElementById('passport-preview');
+  const photoEl = document.getElementById('photo-preview');
+  const photoX = W - mr - 40;
+  const photoY = y;
+  if (passportEl && passportEl.src && passportEl.style.display !== 'none') {
+    try {
+      const src = passportEl.src;
+      const fmt = src.startsWith('data:image/png') ? 'PNG' : src.startsWith('data:image/webp') ? 'WEBP' : 'JPEG';
+      doc.addImage(src, fmt, photoX, photoY, 38, 28);
+      doc.setDrawColor(0,0,0);
+      doc.setLineWidth(0.4);
+      doc.rect(photoX, photoY, 38, 28);
+    } catch(e) {
+      doc.setDrawColor(0,0,0);
+      doc.setLineWidth(0.4);
+      doc.rect(photoX, photoY, 38, 28);
+    }
+  } else {
+    doc.setDrawColor(0,0,0);
+    doc.setLineWidth(0.4);
+    doc.rect(photoX, photoY, 38, 28);
+    doc.setFont('helvetica','italic');
+    doc.setFontSize(6);
+    doc.setTextColor(120,120,120);
+    doc.text('[Passport Photo]', photoX+19, photoY+15, {align:'center'});
+  }
+
+  // ---- Beneficiary fields ----
+  doc.setTextColor(20, 20, 20);
+  const fields = [
+    ['1.', 'NAME OF THE BENEFICIARY', val('f_name')],
+    ['1.', "FATHER'S/HUSBAND'S NAME", val('f_father')],
+    ['2.', 'VILLAGE', val('f_village')],
+    ['3.', 'MANDAL', val('f_mandal')],
+    ['4.', 'TSC', val('f_tsc')],
+    ['5.', 'DIVISION', val('f_division')],
+    ['6.', 'DISTRICT', val('f_district')],
+    ['7.', 'CASTE', val('f_caste')],
+    ['8.', 'EXTENT OF MULBERRY', val('f_mulberry')],
+    ['9.', 'NAME OF THE SCHEME & YEAR', val('f_scheme')],
+  ];
+
+  const colLabel = ml;
+  const colValue = 75;
+  const maxValueW = photoX - colValue - 4;
+
+  fields.forEach((f, i) => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(0,0,0);
+    doc.text(f[0], colLabel, y);
+    doc.text(f[1], colLabel + 7, y);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(0,0,0);
+    doc.text(': ' + f[2], colValue, y);
+
+    // Phone on mulberry line
+    if (i === 8 && val('f_phone')) {
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(0,0,0);
+      doc.text('PH: ', photoX - 28, y);
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(0,0,0);
+      doc.text(val('f_phone'), photoX - 20, y);
+    }
+
+    y += lh + 0.5;
+  });
+
+  y += 3;
+  hRule(y);
+  y += 5;
+
+  // ---- Shed section heading ----
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(8);
+  doc.setTextColor(0,0,0);
+  const shedType = document.querySelector('input[name="shed_type"]:checked')?.value || 'TYPE-I';
+  doc.text('a. RECOMMENDATION FOR RELEASE OF SUBSIDY TOWARDS CONSTRUCTION OF REARING SHED ( ' + shedType + ' )', ml, y);
+  y += 6;
+
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8);
+  doc.setTextColor(0,0,0);
+  doc.text('Size of the Shed: ' + val('f_shed_size'), ml, y);
+
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(8);
+  doc.setTextColor(0,0,0);
+  doc.text('E - Panta Booking id : ', W/2, y);
+  doc.setFont('helvetica','normal');
+  doc.setTextColor(0,0,0);
+  doc.text(val('f_panta'), W/2 + 40, y);
+
+  y += 8;
+
+  // ---- Subsidy Table ----
+  const tHeaders = ['Unit Cost\n(Rs)', 'Total Eligible\nSubsidy (Rs)', 'Subsidy Already\nReleased (Rs)', 'Balance Subsidy\nto be Released (Rs)', 'Subsidy Proposed\nto be Released Now', 'Stage of\nthe Shed\nat present'];
+  const tValues = [val('s_unit'), val('s_total'), val('s_released'), val('s_balance'), val('s_proposed'), val('s_stage')];
+  const tW = W - ml - mr;
+  const tX = ml;
+  const colW = tW / 6;
+  const rowH = 10;
+  const dataRowH = 10;
+
+  // Header row
+  doc.setFillColor(0,0,0);
+  doc.rect(tX, y, tW, rowH, 'F');
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(6.5);
+  doc.setTextColor(255,255,255);
+  tHeaders.forEach((h, i) => {
+    const cx = tX + i * colW + colW/2;
+    const lines = h.split('\n');
+    lines.forEach((l, li) => {
+      doc.text(l, cx, y + 3.5 + li * 3.2, {align:'center'});
+    });
+    if (i < 5) {
+      doc.setDrawColor(180,180,180);
+      doc.setLineWidth(0.2);
+      doc.line(tX + (i+1)*colW, y, tX + (i+1)*colW, y + rowH);
+    }
+  });
+
+  y += rowH;
+
+  // Data row
+  doc.setFillColor(255,255,255);
+  doc.rect(tX, y, tW, dataRowH, 'F');
+  doc.setDrawColor(0,0,0);
+  doc.setLineWidth(0.4);
+  doc.rect(tX, y, tW, dataRowH);
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8);
+  doc.setTextColor(0,0,0);
+  tValues.forEach((v, i) => {
+    const cx = tX + i * colW + colW/2;
+    doc.text(v, cx, y + 6, {align:'center'});
+    if (i < 5) {
+      doc.setDrawColor(0,0,0);
+      doc.setLineWidth(0.2);
+      doc.line(tX + (i+1)*colW, y, tX + (i+1)*colW, y + dataRowH);
+    }
+  });
+
+  y += dataRowH + 5;
+
+  // ---- Site Photo (larger, centered) ----
+  if (photoEl && photoEl.src && photoEl.style.display !== 'none') {
+    try {
+      const src = photoEl.src;
+      const fmt = src.startsWith('data:image/png') ? 'PNG' : src.startsWith('data:image/webp') ? 'WEBP' : 'JPEG';
+      const imgW = 100, imgH = 55;
+      const imgX = (W - imgW) / 2;
+      doc.addImage(src, fmt, imgX, y, imgW, imgH);
+      doc.setDrawColor(0,0,0);
+      doc.setLineWidth(0.4);
+      doc.rect(imgX, y, imgW, imgH);
+      y += imgH + 4;
+    } catch(e) { y += 5; }
+  } else {
+    doc.setDrawColor(0,0,0);
+    doc.setLineWidth(0.4);
+    doc.rect((W-100)/2, y, 100, 45);
+    doc.setFont('helvetica','italic');
+    doc.setFontSize(7);
+    doc.setTextColor(120,120,120);
+    doc.text('[GPS Site Photo]', W/2, y+25, {align:'center'});
+    y += 50;
+  }
+
+  hRule(y);
+  y += 5;
+
+  // ---- Certifications ----
+  const certs = [
+    'Certified that, the beneficiary was identified as per the Action Plan, 2025-26',
+    'Certified that, the Beneficiary was not covered previously under any scheme.',
+    'Certified that, the Rearing Shed constructed by the Beneficiary is as per the specifications prescribed.',
+    'Certified that proper records / registers are maintained for record and audit purpose and will produce as and when called for.',
+    'Certified that, the beneficiary details are uploaded in CSB and State web portals.',
+  ];
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(0,0,0);
+  certs.forEach((c, i) => {
+    const checked = document.getElementById('c'+(i+1))?.checked;
+    if (checked) {
+      doc.text((i+1)+'. '+c, ml, y, {maxWidth: W - ml - mr});
+      const wrapped = doc.splitTextToSize(c, W - ml - mr - 8);
+      y += wrapped.length * 4.5;
+    }
+  });
+
+  y += 5;
+  hRule(y);
+  y += 8;
+
+  // ---- Signatures row ----
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(0,0,0);
+  doc.text('Sign. Of the', ml, y);
+  doc.text('Tech.Officer.,', ml, y+4.5);
+
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7.5);
+  doc.setTextColor(0,0,0);
+  doc.text(val('o_tech'), ml+2, y+12);
+  doc.text(val('o_desig'), ml+2, y+16.5);
+
+  // Right side - officer signature block
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(0,0,0);
+  doc.text('Signature of the Officer Concerned', W - mr, y, {align:'right'});
+  doc.text('with Seal', W - mr, y+4.5, {align:'right'});
+  doc.setFont('helvetica','normal');
+  doc.setTextColor(0,0,0);
+  doc.text(val('o_date'), W - mr, y + 14, {align:'right'});
+
+  // ---- Save ----
+  const fname = val('f_name').replace(/\s+/g,'_') || 'Beneficiary';
+  doc.save('Rearing_Shed_Form_' + fname + '.pdf');
+
+  // Toast
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
